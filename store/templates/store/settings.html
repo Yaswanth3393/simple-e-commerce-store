@@ -1,0 +1,31 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Settings{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>User Settings</h2>
+
+    <div class="settings-section">
+        <h3>Product Images</h3>
+        <p>Download sample images for products that don't have images yet.</p>
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" name="download_images" class="btn btn-primary">Download Product Images</button>
+        </form>
+    </div>
+
+    <div class="settings-section">
+        <h3>Profile Information</h3>
+        <p>Manage your profile details.</p>
+        <a href="{% url 'user_profile' %}" class="btn btn-outline">View Profile</a>
+        <a href="{% url 'edit_profile' %}" class="btn btn-outline">Edit Profile</a>
+    </div>
+
+    <div class="settings-section">
+        <h3>Order History</h3>
+        <p>View your recent orders.</p>
+        <a href="{% url 'user_profile' %}" class="btn btn-outline">View Orders</a>
+    </div>
+</div>
+{% endblock %}

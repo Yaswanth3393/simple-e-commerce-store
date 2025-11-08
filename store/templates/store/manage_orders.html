@@ -1,0 +1,106 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Manage Orders{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Manage Orders</h2>
+
+    <div class="admin-actions">
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+
+    <!-- COD Orders Alert -->
+    {% if cod_orders %}
+    <div class="cod-alert">
+        <h3>⚠️ Cash on Delivery Orders Pending</h3>
+        <p>You have {{ cod_orders|length }} order(s) that require cash collection on delivery:</p>
+        <ul>
+            {% for order in cod_orders %}
+            <li>Order #{{ order.id }} by {{ order.user.username }} - ₹{{ order.total|floatformat:0 }} ({{ order.created_at|date:"M d, Y H:i" }})</li>
+            {% endfor %}
+        </ul>
+        <p><strong>Note:</strong> These orders will be paid in cash when delivered. Mark them as "Delivered" after successful delivery and cash collection.</p>
+    </div>
+    {% endif %}
+
+    <div class="orders-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>User</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Payment Method</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr class="{% if order.payment_method == 'cod' and order.payment_status == 'pending' %}cod-order{% endif %}">
+                    <td>{{ order.id }}</td>
+                    <td>{{ order.user.username }}</td>
+                    <td>₹{{ order.total|floatformat:0 }}</td>
+                    <td>
+                        <span class="status-badge status-{{ order.payment_status }}">
+                            {{ order.payment_status|title }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if order.payment_method == 'cod' %}
+                        <span class="payment-method-badge cod">Cash on Delivery</span>
+                        {% else %}
+                        <span class="payment-method-badge online">{{ order.get_payment_method_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ order.created_at|date:"M d, Y H:i" }}</td>
+                    <td>
+                        <button class="btn btn-small" onclick="viewOrderDetails({{ order.id }})">View Details</button>
+                        {% if order.payment_method == 'cod' and order.payment_status == 'pending' %}
+                        <button class="btn btn-success btn-small" onclick="markAsDelivered({{ order.id }})">Mark Delivered</button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if not orders %}
+    <p>No orders found.</p>
+    {% endif %}
+</div>
+
+<script>
+function viewOrderDetails(orderId) {
+    // Placeholder for order details modal
+    alert('Order details for Order #' + orderId + ' will be shown here.');
+}
+
+function markAsDelivered(orderId) {
+    if (confirm('Mark Order #' + orderId + ' as delivered? This will update the payment status to Paid.')) {
+        // Send AJAX request to mark as delivered
+        fetch('/admin/mark-delivered/' + orderId + '/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            alert('Error updating order status');
+        });
+    }
+}
+</script>
+{% endblock %}

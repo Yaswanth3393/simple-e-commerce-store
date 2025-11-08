@@ -1,0 +1,56 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Your Profile</h2>
+
+    <div class="profile-section">
+        <h3>Basic Information</h3>
+        <p><strong>Username:</strong> {{ profile.user.username }}</p>
+        <p><strong>Email:</strong> {{ profile.user.email }}</p>
+        <p><strong>First Name:</strong> {{ profile.user.first_name }}</p>
+        <p><strong>Last Name:</strong> {{ profile.user.last_name }}</p>
+    </div>
+
+    <div class="profile-section">
+        <h3>Contact Information</h3>
+        <p><strong>Phone:</strong> {{ profile.phone|default:"Not provided" }}</p>
+        <p><strong>Address:</strong> {{ profile.address_line_1|default:"Not provided" }}</p>
+        {% if profile.address_line_2 %}
+            <p><strong>Address Line 2:</strong> {{ profile.address_line_2 }}</p>
+        {% endif %}
+        <p><strong>City:</strong> {{ profile.city|default:"Not provided" }}</p>
+        <p><strong>State:</strong> {{ profile.state|default:"Not provided" }}</p>
+        <p><strong>PIN Code:</strong> {{ profile.pincode|default:"Not provided" }}</p>
+        <p><strong>Country:</strong> {{ profile.country|default:"Not provided" }}</p>
+    </div>
+
+    {% if profile.profile_picture %}
+    <div class="profile-section">
+        <h3>Profile Picture</h3>
+        <img src="{{ profile.profile_picture.url }}" alt="Profile Picture" style="max-width: 200px; max-height: 200px;">
+    </div>
+    {% endif %}
+
+    <div class="profile-section">
+        <h3>Recent Orders</h3>
+        {% if orders %}
+            {% for order in orders %}
+                <div class="order-summary">
+                    <p><strong>Order #{{ order.id }}</strong> - {{ order.created_at|date:"M d, Y" }}</p>
+                    <p>Total: ₹{{ order.total|floatformat:0 }}</p>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No recent orders.</p>
+        {% endif %}
+    </div>
+
+    <div class="profile-actions">
+        <a href="{% url 'edit_profile' %}" class="btn btn-primary">Edit Profile</a>
+        <a href="{% url 'user_settings' %}" class="btn btn-outline">Settings</a>
+    </div>
+</div>
+{% endblock %}

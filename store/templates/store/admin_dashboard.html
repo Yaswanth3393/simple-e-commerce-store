@@ -1,0 +1,66 @@
+{% extends 'store/base.html' %}
+
+{% load static %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'store/css/admin.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Admin Dashboard</h2>
+
+    <div class="admin-stats">
+        <div class="stat-card">
+            <h3>Total Products</h3>
+            <p class="stat-number">{{ total_products }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Total Orders</h3>
+            <p class="stat-number">{{ total_orders }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Total Users</h3>
+            <p class="stat-number">{{ total_users }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Total Reviews</h3>
+            <p class="stat-number">{{ total_reviews }}</p>
+        </div>
+        <div class="stat-card">
+            <h3>Wishlist Items</h3>
+            <p class="stat-number">{{ total_wishlist }}</p>
+        </div>
+    </div>
+
+    <div class="admin-links">
+        <a href="{% url 'manage_products' %}" class="btn btn-primary">Manage Products</a>
+        <a href="{% url 'manage_orders' %}" class="btn btn-primary">Manage Orders</a>
+        <a href="{% url 'manage_users' %}" class="btn btn-primary">Manage Users</a>
+        <a href="{% url 'manage_reviews' %}" class="btn btn-primary">Manage Reviews</a>
+        <a href="{% url 'manage_wishlist' %}" class="btn btn-primary">Manage Wishlist</a>
+    </div>
+
+    <div class="recent-activity">
+        <div class="recent-orders">
+            <h3>Recent Orders</h3>
+            <ul>
+                {% for order in recent_orders %}
+                <li>{{ order.user.username }} - ₹{{ order.total }} - {{ order.created_at|date:"M d, Y" }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="recent-reviews">
+            <h3>Recent Reviews</h3>
+            <ul>
+                {% for review in recent_reviews %}
+                <li>{{ review.user.username }} on {{ review.product.name }} - {{ review.rating }}/5</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

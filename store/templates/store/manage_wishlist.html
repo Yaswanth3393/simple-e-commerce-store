@@ -1,0 +1,42 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Manage Wishlist{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Manage Wishlist</h2>
+
+    <div class="admin-actions">
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+
+    <div class="wishlist-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Product</th>
+                    <th>Added</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in wishlist_items %}
+                <tr>
+                    <td>{{ item.user.username }}</td>
+                    <td>{{ item.product.name }}</td>
+                    <td>{{ item.added_at|date:"M d, Y" }}</td>
+                    <td>
+                        <a href="{% url 'product_detail' item.product.pk %}" class="btn btn-small">View Product</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if not wishlist_items %}
+    <p>No wishlist items found.</p>
+    {% endif %}
+</div>
+{% endblock %}

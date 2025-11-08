@@ -1,0 +1,46 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Manage Users{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Manage Users</h2>
+
+    <div class="admin-actions">
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+
+    <div class="users-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>City</th>
+                    <th>Joined</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for profile in profiles %}
+                <tr>
+                    <td>{{ profile.user.username }}</td>
+                    <td>{{ profile.user.email }}</td>
+                    <td>{{ profile.phone|default:"N/A" }}</td>
+                    <td>{{ profile.city|default:"N/A" }}</td>
+                    <td>{{ profile.created_at|date:"M d, Y" }}</td>
+                    <td>
+                        <a href="{% url 'user_profile' %}" class="btn btn-small">View Profile</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if not profiles %}
+    <p>No users found.</p>
+    {% endif %}
+</div>
+{% endblock %}

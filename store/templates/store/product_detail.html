@@ -1,0 +1,44 @@
+{% extends 'store/base.html' %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="product-detail">
+        <div class="product-image-large">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}">
+            {% else %}
+                <div class="no-image-large">No Image Available</div>
+            {% endif %}
+        </div>
+        <div class="product-info-detail">
+            <h1>{{ product.name }}</h1>
+            <span class="product-category-detail">{{ product.get_category_display }}</span>
+            <div class="product-price-detail">
+                <span class="price-large">₹{{ product.price|floatformat:0 }}</span>
+            </div>
+            <div class="product-description-full">
+                <h3>Description</h3>
+                <p>{{ product.description }}</p>
+            </div>
+            <div class="product-details">
+                <h3>Product Details</h3>
+                <ul>
+                    <li><strong>Category:</strong> {{ product.get_category_display }}</li>
+                    <li><strong>Product ID:</strong> {{ product.pk }}</li>
+                    <li><strong>Added on:</strong> {{ product.created_at|date:"F j, Y" }}</li>
+                </ul>
+            </div>
+            <div class="product-actions">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'add_to_cart' product.pk %}" class="btn btn-primary btn-large">Add to Cart</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-secondary btn-large">Login to Add to Cart</a>
+                {% endif %}
+                <a href="{% url 'product_list' %}" class="btn btn-outline">Back to Products</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

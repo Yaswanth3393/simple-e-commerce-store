@@ -1,0 +1,46 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Manage Reviews{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Manage Reviews</h2>
+
+    <div class="admin-actions">
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+    </div>
+
+    <div class="reviews-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Product</th>
+                    <th>Rating</th>
+                    <th>Comment</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for review in reviews %}
+                <tr>
+                    <td>{{ review.user.username }}</td>
+                    <td>{{ review.product.name }}</td>
+                    <td>{{ review.rating }}/5</td>
+                    <td>{{ review.comment|truncatechars:50 }}</td>
+                    <td>{{ review.created_at|date:"M d, Y" }}</td>
+                    <td>
+                        <button class="btn btn-small">Moderate</button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if not reviews %}
+    <p>No reviews found.</p>
+    {% endif %}
+</div>
+{% endblock %}

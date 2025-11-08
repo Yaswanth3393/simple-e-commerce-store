@@ -1,0 +1,384 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+<div class="container">
+    {% if order %}
+        <!-- Order Success Page -->
+        <div class="checkout-success">
+            <div class="success-icon">✓</div>
+            <h2>Order Placed Successfully!</h2>
+            <p>Thank you for shopping with us. Your order has been confirmed and will be processed shortly.</p>
+            <div class="order-details">
+                <h3>Order Summary</h3>
+                <p><strong>Order Number:</strong> #{{ order.id }}</p>
+                <p><strong>Total Amount:</strong> ₹{{ order.total|floatformat:0 }}</p>
+                <p><strong>Order Date:</strong> {{ order.created_at|date:"M d, Y H:i" }}</p>
+
+                <div class="shipping-address">
+                    <h4>Shipping Address</h4>
+                    <p><strong>{{ order.full_name }}</strong></p>
+                    <p>{{ order.address_line_1 }}</p>
+                    {% if order.address_line_2 %}
+                        <p>{{ order.address_line_2 }}</p>
+                    {% endif %}
+                    <p>{{ order.city }}, {{ order.state }} {{ order.pincode }}</p>
+                    <p>{{ order.country }}</p>
+                    <p><strong>Email:</strong> {{ order.email }}</p>
+                    <p><strong>Phone:</strong> {{ order.phone }}</p>
+                </div>
+
+                <div class="order-items">
+                    <h4>Items Ordered</h4>
+                    {% for item in order.items.all %}
+                        <div class="order-item">
+                            <span>{{ item.product.name }} (x{{ item.quantity }})</span>
+                            <span>₹{{ item.price|floatformat:0 }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="checkout-actions">
+                <a href="{% url 'product_list' %}" class="btn btn-primary">Continue Shopping</a>
+                <a href="{% url 'view_cart' %}" class="btn btn-outline">View Cart</a>
+            </div>
+        </div>
+    {% else %}
+        <!-- Checkout Form -->
+        <div class="checkout-form">
+            <h2>Checkout</h2>
+            {% if cart_items %}
+                <div class="checkout-summary">
+                    <h3>Order Summary</h3>
+                    <div class="cart-items">
+                        {% for item in cart_items %}
+                            <div class="cart-item">
+                                <div class="item-details">
+                                    <h4>{{ item.product.name }}</h4>
+                                    <p>₹{{ item.product.price|floatformat:0 }} x {{ item.quantity }}</p>
+                                </div>
+                                <div class="item-total">
+                                    ₹{{ item.total|floatformat:0 }}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="cart-total">
+                        <strong>Total: ₹{{ total|floatformat:0 }}</strong>
+                    </div>
+                </div>
+
+                <form method="post" class="shipping-form">
+                    {% csrf_token %}
+                    <h3>Shipping Information</h3>
+
+                    {% if saved_addresses %}
+                        <div class="saved-addresses">
+                            <h4>Select a Saved Address</h4>
+                            {% for address in saved_addresses %}
+                                <div class="address-option">
+                                    <input type="radio" id="address_{{ address.id }}" name="selected_address" value="{{ address.id }}">
+                                    <label for="address_{{ address.id }}">
+                                        <div class="address-content">
+                                            <strong>{{ address.name }}</strong>
+                                            <p>{{ address.full_name }}</p>
+                                            <p>{{ address.address_line_1 }}{% if address.address_line_2 %}, {{ address.address_line_2 }}{% endif %}</p>
+                                            <p>{{ address.city }}, {{ address.state }} {{ address.pincode }}</p>
+                                            <p>{{ address.country }}</p>
+                                            <p><strong>Phone:</strong> {{ address.phone }}</p>
+                                            {% if address.is_default %}<span class="default-badge">Default</span>{% endif %}
+                                        </div>
+                                    </label>
+                                </div>
+                            {% endfor %}
+                            <div class="address-option">
+                                <input type="radio" id="new_address" name="selected_address" value="">
+                                <label for="new_address">
+                                    <div class="address-content">
+                                        <strong>Use New Address</strong>
+                                        <p>Enter a new shipping address</p>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <div id="new-address-form" class="{% if saved_addresses %}hidden{% endif %}">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="full_name">Full Name *</label>
+                                <input type="text" id="full_name" name="full_name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="email">Email Address *</label>
+                                <input type="email" id="email" name="email" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="phone">Phone Number *</label>
+                                <input type="tel" id="phone" name="phone" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="address_line_1">Address Line 1 *</label>
+                            <input type="text" id="address_line_1" name="address_line_1" placeholder="Street address, P.O. box, company name, c/o" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="address_line_2">Address Line 2</label>
+                            <input type="text" id="address_line_2" name="address_line_2" placeholder="Apartment, suite, unit, building, floor, etc.">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="city">City *</label>
+                                <input type="text" id="city" name="city" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="state">State *</label>
+                                <input type="text" id="state" name="state" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="pincode">PIN Code *</label>
+                                <input type="text" id="pincode" name="pincode" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="country">Country *</label>
+                                <input type="text" id="country" name="country" value="India" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3>Payment Method</h3>
+                    <div class="payment-methods">
+                        <div class="payment-method-option">
+                            <input type="radio" id="card" name="payment_method" value="card" checked>
+                            <label for="card">
+                                <div class="payment-method-content">
+                                    <div class="payment-method-icon">💳</div>
+                                    <div class="payment-method-details">
+                                        <strong>Credit/Debit Card</strong>
+                                        <small>Visa, Mastercard, American Express, RuPay</small>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="payment-method-option">
+                            <input type="radio" id="upi" name="payment_method" value="upi">
+                            <label for="upi">
+                                <div class="payment-method-content">
+                                    <div class="payment-method-icon">📱</div>
+                                    <div class="payment-method-details">
+                                        <strong>UPI</strong>
+                                        <small>Google Pay, PhonePe, Paytm, BHIM UPI</small>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="payment-method-option">
+                            <input type="radio" id="netbanking" name="payment_method" value="netbanking">
+                            <label for="netbanking">
+                                <div class="payment-method-content">
+                                    <div class="payment-method-icon">🏦</div>
+                                    <div class="payment-method-details">
+                                        <strong>Net Banking</strong>
+                                        <small>All major banks supported</small>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="payment-method-option">
+                            <input type="radio" id="wallet" name="payment_method" value="wallet">
+                            <label for="wallet">
+                                <div class="payment-method-content">
+                                    <div class="payment-method-icon">👛</div>
+                                    <div class="payment-method-details">
+                                        <strong>Digital Wallets</strong>
+                                        <small>Paytm, Mobikwik, Ola Money, etc.</small>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="payment-method-option">
+                            <input type="radio" id="cod" name="payment_method" value="cod">
+                            <label for="cod">
+                                <div class="payment-method-content">
+                                    <div class="payment-method-icon">💵</div>
+                                    <div class="payment-method-details">
+                                        <strong>Cash on Delivery</strong>
+                                        <small>Pay when you receive your order</small>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="checkout-actions">
+                        <button type="submit" class="btn btn-primary">Proceed to Payment</button>
+                        <a href="{% url 'view_cart' %}" class="btn btn-outline">Back to Cart</a>
+                    </div>
+
+                    <div class="payment-notice">
+                        <p><small>You will be redirected to a secure payment gateway to complete your purchase.</small></p>
+                    </div>
+                </form>
+            {% else %}
+                <div class="empty-cart">
+                    <p>Your cart is empty. <a href="{% url 'product_list' %}">Continue shopping</a></p>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.saved-addresses {
+    margin-bottom: 2rem;
+}
+
+.address-option {
+    margin-bottom: 1rem;
+}
+
+.address-option input[type="radio"] {
+    display: none;
+}
+
+.address-option label {
+    display: block;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.address-option input[type="radio"]:checked + label {
+    border-color: #007bff;
+    background: #f8f9ff;
+}
+
+.address-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.address-content strong {
+    color: #333;
+    font-size: 1.1rem;
+}
+
+.address-content p {
+    margin: 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.default-badge {
+    background: #28a745;
+    color: white;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    margin-top: 0.5rem;
+    display: inline-block;
+}
+
+.hidden {
+    display: none;
+}
+
+.payment-methods {
+    margin-bottom: 2rem;
+}
+
+.payment-method-option {
+    margin-bottom: 1rem;
+}
+
+.payment-method-option input[type="radio"] {
+    display: none;
+}
+
+.payment-method-option label {
+    display: block;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    padding: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.payment-method-option input[type="radio"]:checked + label {
+    border-color: #007bff;
+    background: #f8f9ff;
+}
+
+.payment-method-content {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.payment-method-icon {
+    font-size: 2rem;
+    width: 50px;
+    text-align: center;
+}
+
+.payment-method-details strong {
+    display: block;
+    color: #333;
+    margin-bottom: 0.25rem;
+}
+
+.payment-method-details small {
+    color: #6c757d;
+    font-size: 0.875rem;
+}
+
+@media (max-width: 768px) {
+    .payment-method-content {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.5rem;
+    }
+
+    .payment-method-icon {
+        font-size: 1.5rem;
+        width: auto;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const addressRadios = document.querySelectorAll('input[name="selected_address"]');
+    const newAddressForm = document.getElementById('new-address-form');
+
+    addressRadios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            if (this.value === '') {
+                newAddressForm.classList.remove('hidden');
+            } else {
+                newAddressForm.classList.add('hidden');
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

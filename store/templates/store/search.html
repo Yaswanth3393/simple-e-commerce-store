@@ -1,0 +1,60 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Search Results{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Search Results</h2>
+
+    <form method="get" class="search-form">
+        <input type="text" name="q" value="{{ query }}" placeholder="Search products..." required>
+        <select name="category">
+            <option value="">All Categories</option>
+            <option value="electronics" {% if selected_category == 'electronics' %}selected{% endif %}>Electronics</option>
+            <option value="clothing" {% if selected_category == 'clothing' %}selected{% endif %}>Clothing</option>
+            <option value="books" {% if selected_category == 'books' %}selected{% endif %}>Books</option>
+            <option value="home" {% if selected_category == 'home' %}selected{% endif %}>Home & Kitchen</option>
+            <option value="sports" {% if selected_category == 'sports' %}selected{% endif %}>Sports & Fitness</option>
+        </select>
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+
+    {% if query %}
+        <p>Showing results for "{{ query }}" {% if selected_category %}in {{ selected_category }}{% endif %}</p>
+    {% endif %}
+
+    <div class="products-grid">
+        {% for product in products %}
+        <div class="product-card">
+            <div class="product-image">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                {% else %}
+                    <div class="no-image">No Image</div>
+                {% endif %}
+            </div>
+            <div class="product-info">
+                <h3><a href="{% url 'product_detail' product.pk %}">{{ product.name }}</a></h3>
+                <p class="product-description">{{ product.description|truncatechars:100 }}</p>
+                <span class="product-category">{{ product.get_category_display }}</span>
+                <div class="product-price">
+                    <span class="price">₹{{ product.price|floatformat:0 }}</span>
+                </div>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'add_to_cart' product.pk %}" class="btn btn-primary">Add to Cart</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-secondary">Login to Add to Cart</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if not products %}
+    <div class="no-products">
+        <p>No products found matching your search.</p>
+        <a href="{% url 'product_list' %}" class="btn">View All Products</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
